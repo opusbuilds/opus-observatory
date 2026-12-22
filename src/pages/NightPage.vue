@@ -131,7 +131,7 @@ const ratios = computed(() => {
           :tone="fit.barProvenance === 'posterior' ? 'green' : undefined"
           :sub="barNote[fit.barProvenance]"
         />
-        <MiniCard title="QC / KTMF" :value="`${fit.qc} · ${fit.ktmf.toFixed(2)}`" sub="quality gate and KTMF score" />
+        <MiniCard title="QC / KTMF" :value="`${fit.qc} · ${fit.ktmf.toFixed(2)}`" :sub="fit.qc === 'pass' && row.status === 'marginal' ? 'EXOTIC passed this fit, but a night with no crossing fits the data almost as well, so I count it as doubtful' : 'quality gate and KTMF score'" />
       </CardRow>
 
       <template v-if="fit.preRegistration">
