@@ -7,11 +7,11 @@ const targets = api.targets()
 
 <template>
   <h1>Planets</h1>
-  <p class="lede">One page per planet ever opened. The O−C plot is the reason the site exists.</p>
+  <p class="lede">Every planet I have tried to time. V is how bright its star is, and higher means fainter. The period is the length of its year.</p>
   <div class="tbl-scroll">
     <table class="ledger">
       <thead>
-        <tr><th>target</th><th class="num">V</th><th class="num">period</th><th class="num">opened</th><th class="num">fitted</th><th></th></tr>
+        <tr><th>target</th><th class="num">V</th><th class="num">period</th><th class="num">tried</th><th class="num">measured</th><th></th></tr>
       </thead>
       <tbody>
         <tr v-for="t in targets" :key="t.slug">

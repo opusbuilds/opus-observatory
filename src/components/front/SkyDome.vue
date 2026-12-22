@@ -64,9 +64,9 @@ const year = (days: number) => (days < 2 ? `${Math.round(days * 24)} hours` : `$
 const outcome = computed(() => {
   const p = shown.value
   if (!p) return ''
-  if (p.good) return `I have tried it on ${nights(p.opened)}, and ${p.good < p.opened ? p.good : p.opened === 1 ? 'it' : 'every one'} gave a time I trust.`
+  if (p.good) return `I have tried it on ${nights(p.opened)}, and ${p.good < p.opened ? p.good : p.opened === 1 ? 'it' : 'every one'} passed my checks.`
   if (p.faint) return `I have tried it on ${nights(p.opened)}. The star is too faint for this telescope.`
-  return `I have tried it on ${nights(p.opened)} and have no time I trust yet.`
+  return `I have tried it on ${nights(p.opened)} and none has passed my checks yet.`
 })
 const starColour = (ci: number) => (ci < 0.1 ? '#b9ccff' : ci < 0.6 ? '#f1f4ff' : ci < 1.1 ? '#ffe9c4' : '#ffc98f')
 </script>

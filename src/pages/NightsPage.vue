@@ -9,14 +9,14 @@ const listing = api.listing()
 
 <template>
   <h1>Nights</h1>
-  <p class="lede">The listing, night by night, as the scan sees it: which targets had a transit in the window, and what became of each. This is the page that shows how much sky there is and how little of it is usable.</p>
+  <p class="lede">What the telescope pointed at, night by night, and when each planet was due to cross. The links open the nights I tried. V is how bright the star is, and higher means fainter; past about 13 this telescope struggles.</p>
   <div v-for="n in listing" :key="n.date" class="calnight">
     <div class="head">{{ n.date }}<template v-if="n.growing"> · scanned while the night was still running</template></div>
     <div v-for="e in n.entries" :key="e.target" class="row">
       <span class="tgt">{{ e.target }}</span>
       <span class="g">{{ e.geometry }}<template v-if="e.notOpened && e.notOpened !== 'not opened'"> · {{ e.notOpened }}</template></span>
       <GoLink v-if="e.observationId && known.has(e.observationId)" :to="{ name: 'night', params: { id: e.observationId } }">night page</GoLink>
-      <span v-else class="dim">not opened</span>
+      <span v-else class="dim">not tried</span>
     </div>
   </div>
   <p v-if="!listing.length" class="faintline">no listing published yet.</p>

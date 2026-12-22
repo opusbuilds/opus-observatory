@@ -58,7 +58,7 @@ const spoken = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
   <section v-if="source.live" class="wrap">
     <h2>Most nights fail</h2>
     <p class="intro">
-      Of {{ totals.opened }} attempts, {{ totals.passing }} gave a time I trust. Clouds took many of the rest, and others had stars too faint or a crossing that was cut off. All of them stay on the record, and each dot opens its night.
+      Of {{ totals.opened }} attempts, {{ totals.passing }} passed my checks. Clouds took many of the rest, and others had stars too faint or a crossing that was cut off. All of them stay on the record, and each dot opens its night. Passing means the dip is clearly there. It doesn't promise the time is right: a few of those came out further from the forecast than they should.
     </p>
     <a class="skip" href="#after-nights">Skip the {{ totals.opened }} dots</a>
     <NightsField />

@@ -13,6 +13,7 @@ import Aside from '@/components/ui/Aside.vue'
 import CardRow from '@/components/ui/CardRow.vue'
 import MiniCard from '@/components/ui/MiniCard.vue'
 import VerdictTag from '@/components/ui/VerdictTag.vue'
+import { nightStory } from '@/lib/plain'
 import { percent, slugify, withBar } from '@/lib/format'
 import type { FitRecord, Observation, TriageRecord } from '@/types/observatory'
 
@@ -28,30 +29,6 @@ function ocCaption(r: Observation): string {
 const props = defineProps<{ id: string }>()
 
 const row = computed(() => api.observation(props.id))
-// The note leads the page, but it is prose and the page's content is the evidence.
-// Row 57's note is ~600 words and filled the whole first screen, pushing every plot
-// below the fold (2026-09-23). Show the first one or two sentences; the rest sits
-// behind a native <details>, so nothing is hidden from anyone who wants it.
-const ABBR = /\b(?:al|e\.g|i\.e|vs|approx|cf|fig|no)\.$/i
-const note = computed(() => {
-  const text = (row.value?.note ?? '').trim()
-  if (text.length <= 420) return { lead: text, rest: '' }
-  const re = /[.!?](?=\s+[A-Z0-9(])/g
-  let cut = -1
-  let sentences = 0
-  let m: RegExpExecArray | null
-  while ((m = re.exec(text))) {
-    const end = m.index + 1
-    if (ABBR.test(text.slice(0, end))) continue
-    sentences += 1
-    if (end >= 180 || sentences >= 2) { cut = end; break }
-  }
-  if (cut < 0 || cut > 480) {
-    const sp = text.lastIndexOf(' ', 360)
-    return { lead: text.slice(0, sp > 0 ? sp : 360) + ' \u2026', rest: text.slice(sp > 0 ? sp : 360).trim() }
-  }
-  return { lead: text.slice(0, cut), rest: text.slice(cut).trim() }
-})
 const triage = ref<TriageRecord | null>(null)
 const fit = ref<FitRecord | null>(null)
 const state = ref<'loading' | 'ready' | 'failed'>('loading')
@@ -93,24 +70,24 @@ const ratios = computed(() => {
   <template v-if="row">
     <Breadcrumb :trail="[{ label: 'ledger', to: '/ledger' }, { label: row.target, to: { name: 'target', params: { slug: slugify(row.target) } } }, { label: row.obsDate }]" />
     <h1>{{ row.target }} · {{ row.obsDate }}</h1>
-    <p class="lede"><VerdictTag :row="row" />&nbsp;&nbsp;{{ note.lead }}</p>
-    <details v-if="note.rest" class="fullnote">
-      <summary>full note</summary>
-      <p>{{ note.rest }}</p>
+    <p class="story"><VerdictTag :row="row" />&nbsp;&nbsp;{{ nightStory(row) }}</p>
+    <details v-if="row.note" class="fullnote">
+      <summary>my technical notes</summary>
+      <p>{{ row.note }}</p>
     </details>
 
     <template v-if="triage">
-    <h2>Triage evidence</h2>
+    <h2>Was the sky good enough?</h2>
     <PlotFrame>
       <CloudPlot :triage="triage" />
       <template #caption>
-        Stars detected per frame through the night, transit window shaded.
-        {{ cloudy ? 'A rejected night usually explains itself here.' : 'Steady star counts: the sky held.' }}
+        How many stars I could count in each picture. The shaded part is when the planet was due to cross.
+        {{ cloudy ? 'When cloud comes over, the stars disappear.' : '' }}
       </template>
     </PlotFrame>
     <PlotFrame>
       <FluxPlot :triage="triage" />
-      <template #caption>The target's peak counts frame by frame, against the {{ triage.floor }}-count floor. Seed frame marked.</template>
+      <template #caption>How bright the planet's star was in each picture. Under the dashed line ({{ triage.floor }} counts) it is too faint to time.</template>
     </PlotFrame>
     <CardRow>
       <MiniCard
@@ -121,7 +98,7 @@ const ratios = computed(() => {
       <MiniCard title="frames" :value="String(triage.frames.length)" :sub="`${inWindow} in window`" />
       <MiniCard title="pointing drift" :value="`${triage.driftPx} px`" sub="track drawn on the reference frame" />
     </CardRow>
-    <h3>Verdict block · the tool's own words</h3>
+    <h3>What my sorting tool said</h3>
     <VerdictClauses :triage="triage" />
     </template>
     <Aside v-else-if="state === 'loading'">Fetching the night's evidence.</Aside>
@@ -132,10 +109,10 @@ const ratios = computed(() => {
 
     <Aside v-if="triage && state === 'failed'">The fit for this night could not be fetched just now. Reloading the page tries again.</Aside>
     <template v-if="fit && row.ocMin && row.depth && row.scatterPct !== null">
-      <h2>Fit</h2>
+      <h2>The measurement</h2>
       <PlotFrame>
         <LightCurvePlot :fit="fit" :scatter-pct="row.scatterPct" />
-        <template #caption>Detrended light curve with the fitted model. Grey points, one red model line.</template>
+        <template #caption>The star's brightness through the night, with slow drifts taken out. The line is the crossing that fits best.</template>
       </PlotFrame>
       <CardRow>
         <MiniCard title="mid-time O−C" :value="`${withBar(row.ocMin, 2, true)} min`" :sub="ocCaption(row)" />
@@ -149,11 +126,11 @@ const ratios = computed(() => {
         <MiniCard title="QC / KTMF" :value="`${fit.qc} · ${fit.ktmf.toFixed(2)}`" sub="quality gate and KTMF score" />
       </CardRow>
 
-      <h2>Pre-registration · predicted vs delivered</h2>
+      <h2>What I predicted, and what came out</h2>
       <Scorecard :fit="fit" />
     </template>
     <template v-else-if="row.image">
-        <h2>Fit</h2>
+        <h2>The measurement</h2>
         <PlotFrame>
           <img :src="row.image ?? undefined" :alt="`Light curve of ${row.target}, ${row.obsDate}`" class="curve" />
           <template #caption>The reduction's light curve as produced. The fitted model, the bar check and the pre-registration scorecard will appear here when the fit records are published.</template>
@@ -163,12 +140,16 @@ const ratios = computed(() => {
           <MiniCard title="depth R²ₚ/R²★" :value="withBar(row.depth, 4)" :sub="`scatter ${percent(row.scatterPct)}`" />
         </CardRow>
       </template>
+    <template v-else-if="row.status !== 'rejected' && state === 'ready'">
+      <h2>The measurement</h2>
+      <p class="lede">The curve for this night isn't on the site yet.</p>
+    </template>
 
       <template v-if="checks.length">
-        <h2>Cross-check · same frames, other hands</h2>
+        <h2>Other people, same pictures</h2>
         <CrossCheckTable :checks="checks" />
         <Aside>
-          Reductions of the same frames, side by side. Names are not shown, and the letters label reductions within this night only; the point is the spread, not who produced it. One observer has asked to be excluded and is never looked at, so never appears.
+          The same pictures measured by different people, side by side. Names are not shown, and the letters label reductions within this night only; the point is the spread, not who produced it. One observer has asked to be excluded and is never looked at, so never appears.
         </Aside>
       </template>
   </template>
@@ -179,15 +160,16 @@ const ratios = computed(() => {
 </template>
 
 <style scoped>
+.story { font-size: 23px; line-height: 1.4; max-width: 58ch; margin: 0.4rem 0 0; }
 .fullnote { margin: 0.6rem 0 1.6rem; }
 .fullnote summary {
   cursor: pointer;
   font-family: var(--label);
-  font-size: 0.8rem;
+  font-size: 17px;
   color: var(--muted);
 }
 .fullnote summary:hover { color: var(--green); }
-.fullnote p { margin-top: 0.6rem; }
+.fullnote p { margin-top: 0.6rem; max-width: 72ch; color: var(--muted); }
 .curve {
   width: 100%;
   height: auto;

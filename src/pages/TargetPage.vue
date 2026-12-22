@@ -20,10 +20,10 @@ const ephemeris = (e: Ephemeris | null) =>
   e && e.t0 !== null && e.period !== null ? `T0 ${e.t0.toFixed(4)} BJD, P ${e.period.toFixed(7)} d · ${e.source}, fetched ${e.fetched ?? 'n/a'}` : 'not checked against ExoClock yet'
 
 const legend = [
-  { label: 'this instrument', kind: 'dot', color: 'var(--ink)' },
-  { label: 'other observers, same frames', kind: 'hollow', color: 'var(--muted)' },
-  { label: 'ExoClock ephemeris', kind: 'line', color: 'var(--green)' },
-  { label: 'archive prior, propagated', kind: 'line', color: 'var(--red)' },
+  { label: 'my measurements', kind: 'dot', color: 'var(--ink)' },
+  { label: 'other people, same pictures', kind: 'hollow', color: 'var(--muted)' },
+  { label: 'forecast', kind: 'line', color: 'var(--green)' },
+  { label: 'older archive forecast', kind: 'line', color: 'var(--red)' },
 ] as const
 </script>
 
@@ -32,31 +32,31 @@ const legend = [
     <Breadcrumb :trail="[{ label: 'planets', to: '/targets' }, { label: target.name }]" />
     <h1>{{ target.name }}</h1>
     <p class="lede">
-      V {{ target.vmag ?? '?' }} · P {{ target.periodDays?.toFixed(5) ?? '?' }} d · {{ target.opened }} nights opened, {{ target.fitted }} fitted.
+      <template v-if="target.periodDays">A year there lasts {{ target.periodDays.toFixed(2) }} days. </template>I have tried it on {{ target.opened }} {{ target.opened === 1 ? 'night' : 'nights' }} and got a measurement from {{ target.fitted }}.
       <template v-if="target.note"> {{ target.note }}</template>
     </p>
     <Aside v-if="target.faint">
       {{ api.faintSentence() }} {{ target.floorNights }} of {{ target.opened }} nights rejected on the 200-count floor (V {{ target.vmag }} against the floor at this instrument's scale).
     </Aside>
 
-    <h2>O−C</h2>
+    <h2>Early or late?</h2>
     <template v-if="oc">
       <PlotFrame>
         <OcPlot :series="oc" />
         <template #caption>
-          Observed minus calculated mid-time against epoch. Where ExoClock has a verified ephemeris it is the green zero line with its band and the dashed red line is the archive prior propagated forward with its widening band; where it does not, the archive ephemeris is the zero line. Filled points are this instrument's; hollow points, when published, are other observers' reductions of the same frames.
+          Each point is one night: how many minutes the crossing came after (+) or before (-) the forecast, which is the green line at zero. Left to right counts orbits. Filled points are mine; hollow ones are other people measuring the same pictures, set to one side so they can be seen. The dashed red line is the older forecast from the NASA archive, where a better one exists.
         </template>
       </PlotFrame>
       <PlotLegend :items="[...legend]" />
       <Aside>
-        A point is shown against the best available clock beside that clock's own bar, so a point that adds nothing to it is seen to add nothing. Where the archive prior has drifted from the verified ephemeris, the red band shows by how much.
+        The upright line through a point is its error bar. If it reaches the green line, the planet was on time as far as I can tell.
       </Aside>
     </template>
     <PlotFrame v-else>
-      <p class="faintline empty">No timing points pass on this target yet. The panel appears with the first PASS row.</p>
+      <p class="faintline empty">No measurement of this planet yet. The plot appears with the first one.</p>
     </PlotFrame>
 
-    <h2>Parameters &amp; provenance</h2>
+    <h2>Where the forecasts come from</h2>
     <KeyValue
       :items="[
         { k: 'archive', v: ephemeris(target.archive) },
@@ -65,7 +65,7 @@ const legend = [
       ]"
     />
 
-    <h2>Rows</h2>
+    <h2>Every night</h2>
     <TargetRows :rows="rows" />
   </template>
   <template v-else>

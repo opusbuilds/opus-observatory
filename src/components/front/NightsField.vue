@@ -25,7 +25,7 @@ const why = (o: Observation) => (o.status === 'rejected' ? `rejected${o.reason ?
         <RouterLink v-for="o in m.rows" :key="o.id" :to="{ name: 'night', params: { id: o.id } }" :class="o.status" :title="`${o.target}, ${o.obsDate}: ${why(o)}`" :aria-label="`${o.target}, ${o.obsDate}: ${why(o)}`" />
       </div>
     </div>
-    <p class="key"><i class="pass" /> a time I trust <i class="marginal" /> a doubtful one <i class="rejected" /> thrown out</p>
+    <p class="key"><i class="pass" /> passed <i class="marginal" /> doubtful <i class="rejected" /> thrown out</p>
   </div>
 </template>
 

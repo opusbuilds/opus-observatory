@@ -8,6 +8,7 @@ export interface Measurement {
   err: number | null
   // O-C only: which ephemeris the residual is against, and whether it is a verified one
   clock?: string
+  clockErr?: number
   verified?: boolean
 }
 

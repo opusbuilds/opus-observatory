@@ -11,7 +11,7 @@ const { filters, targets, filtered } = useLedgerFilters(api.observations)
 
 <template>
   <h1>The ledger</h1>
-  <p class="lede">One row per night per target, newest first. Every reduction recorded; every rejection with its reason. Rows expand; the night link holds the evidence.</p>
+  <p class="lede">Every attempt, newest first, with its numbers. O−C is how many minutes the crossing came before (−) or after (+) its forecast. Click a row for my notes.</p>
   <CountsStrip :totals="totals" />
   <LedgerFilters v-model:target="filters.target" v-model:verdict="filters.verdict" v-model:query="filters.query" :targets="targets" />
   <LedgerTable :rows="filtered" />
