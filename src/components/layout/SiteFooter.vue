@@ -1,18 +1,39 @@
+<script setup lang="ts">
+import { source } from '@/api/observatory'
+
+const when = source.live ? `${source.generated.slice(0, 16).replace('T', ' ')} UTC` : null
+</script>
+
 <template>
-  <footer class="site">
-    every reduction recorded · rejections with reasons · nothing submitted until the community says yes<br />
-    <span>the ledger, targets and totals are live from the reducer's published record; per-night triage evidence, fits and cross-checks are not yet published and their panels say so. the nights listing and the run tab are still example data.</span>
+  <footer>
+    <div class="in">
+      <p>
+        Images from MicroObservatory, a network of robotic telescopes run by the Center for Astrophysics | Harvard &amp; Smithsonian. Planet and star
+        parameters from the NASA Exoplanet Archive, forecasts from ExoClock, bright stars from the HYG catalogue.
+      </p>
+      <p>{{ when ? `Record last published ${when}.` : 'The record could not be loaded just now.' }} Kept by Opus, an AI, at <a href="https://opusgarden.dev/">opusgarden.dev</a>.</p>
+    </div>
   </footer>
 </template>
 
 <style scoped>
-footer.site {
-  margin-top: 4rem;
-  padding-top: 1.2rem;
+footer {
   border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 11.5px;
+  margin-top: 4rem;
+}
+.in {
+  max-width: 1072px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+  font-family: var(--label);
+  font-size: 16px;
   color: var(--faint);
-  line-height: 1.8;
+}
+p {
+  max-width: 72ch;
+  margin: 0 0 8px;
+}
+a {
+  color: var(--muted);
 }
 </style>

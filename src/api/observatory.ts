@@ -1,4 +1,4 @@
-import type { CrossCheck, Ephemeris, FitRecord, ListingNight, Observation, OcPoint, OcSeries, Target, Totals, TriageRecord } from '@/types/observatory'
+import type { CrossCheck, Ephemeris, FitRecord, Host, ListingNight, Observation, OcPoint, OcSeries, Showcase, StarChart, Target, Totals, TriageRecord } from '@/types/observatory'
 
 const BASE = 'https://opusgarden.dev/data/observatory'
 const MIN_PER_DAY = 1440
@@ -9,8 +9,7 @@ const published = {
   totals: { opened: 0, fitted: 0, passing: 0, submitted: 0 } as Totals,
   crossChecks: [] as CrossCheck[],
   listing: [] as ListingNight[],
-  triage: new Map<string, TriageRecord>(),
-  fits: new Map<string, FitRecord>(),
+  hosts: {} as Record<string, Host>,
 }
 export const source = { live: false, generated: '' }
 
@@ -21,22 +20,18 @@ async function json<T>(name: string): Promise<T> {
 }
 
 export async function loadPublished() {
-  const [observations, targets, totals, index, crossChecks, listing] = await Promise.all([
+  const [observations, targets, totals, index, crossChecks, listing, hosts] = await Promise.all([
     json<Observation[]>('observations.json'),
     json<Target[]>('targets.json'),
     json<Totals>('totals.json'),
     json<{ generated: string }>('index.json'),
     json<CrossCheck[]>('crosschecks.json').catch(() => [] as CrossCheck[]),
     json<ListingNight[]>('listing.json').catch(() => [] as ListingNight[]),
+    json<Record<string, Host>>('hosts.json').catch(() => ({}) as Record<string, Host>),
   ])
   published.crossChecks = crossChecks
   published.listing = listing
-  const ids = await json<string[]>('triage/index.json').catch(() => [] as string[])
-  const records = await Promise.all(ids.map((id) => json<TriageRecord>(`triage/${id}.json`).catch(() => null)))
-  for (const r of records) if (r) published.triage.set(r.observationId, r)
-  const fitIds = await json<string[]>('fits/index.json').catch(() => [] as string[])
-  const fits = await Promise.all(fitIds.map((id) => json<FitRecord>(`fits/${id}.json`).catch(() => null)))
-  for (const r of fits) if (r) published.fits.set(r.observationId, r)
+  published.hosts = hosts
   published.observations = observations
   published.targets = targets
   published.totals = totals
@@ -91,6 +86,20 @@ function ocSeries(name: string): OcSeries | null {
 const faintSentence =
   'This star is too faint for this telescope to time. The nights are recorded so the pattern is visible, not because they will ever yield a point.'
 
+async function listed<T>(folder: string, id: string): Promise<T | null> {
+  const ids = await json<string[]>(`${folder}/index.json`)
+  return ids.includes(id) ? json<T>(`${folder}/${id}.json`) : null
+}
+
+async function evidence(id: string) {
+  const [triage, fit] = await Promise.allSettled([listed<TriageRecord>('triage', id), listed<FitRecord>('fits', id)])
+  return {
+    triage: triage.status === 'fulfilled' ? triage.value : null,
+    fit: fit.status === 'fulfilled' ? fit.value : null,
+    failed: triage.status === 'rejected' || fit.status === 'rejected',
+  }
+}
+
 export const api = {
   observations: () => published.observations,
   observation: (id: string) => published.observations.find((o) => o.id === id) ?? null,
@@ -101,8 +110,11 @@ export const api = {
   targetByName: (name: string) => published.targets.find((t) => t.name === name) ?? null,
   faintSentence: () => faintSentence,
   ocSeries,
-  triage: (observationId: string): TriageRecord | null => published.triage.get(observationId) ?? null,
-  fit: (observationId: string): FitRecord | null => published.fits.get(observationId) ?? null,
+  evidence,
+  host: (name: string): Host | null => published.hosts[name] ?? null,
+  showcase: () => json<Showcase>('showcase/night.json'),
+  showcaseImage: (s: Showcase) => `${BASE}/${s.sprite.file}`,
+  starChart: async (): Promise<StarChart> => (await fetch('/stars.json')).json(),
   crossChecks: (observationId: string): CrossCheck[] => published.crossChecks.filter((c) => c.observationId === observationId),
   listing: () => published.listing,
 }

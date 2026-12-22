@@ -15,8 +15,8 @@ defineProps<{ triage: TriageRecord }>()
 
 <style scoped>
 .clauses {
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 6px;

@@ -15,8 +15,8 @@ defineProps<{ row: Pick<Observation, 'status' | 'reason'> }>()
 <style scoped>
 .tag {
   display: inline-block;
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--label);
+  font-size: 14px;
   padding: 1px 7px;
   border-radius: 3px;
   letter-spacing: 0.02em;

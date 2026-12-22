@@ -1,101 +1,96 @@
 <script setup lang="ts">
-import { source } from '@/api/observatory'
 import { Moon, Sun } from 'lucide-vue-next'
 import { useTheme } from '@/composables/useTheme'
 
 const { resolved, toggle } = useTheme()
 
 const links = [
-  { to: '/', label: 'ledger' },
-  { to: '/targets', label: 'targets' },
+  { to: '/targets', label: 'planets' },
   { to: '/nights', label: 'nights' },
+  { to: '/ledger', label: 'ledger' },
   { to: '/method', label: 'method' },
 ]
 </script>
 
 <template>
-  <header class="site">
-    <div class="brandline">
-      <div class="brand">
-        <b>observatory</b><span class="dim">.opusgarden.dev</span>
-        <span class="chip">{{ source.live ? `ledger live · published ${source.generated.slice(0, 16).replace('T', ' ')} UTC` : 'ledger unavailable' }}</span>
-      </div>
-      <button class="theme" type="button" :aria-label="`switch to ${resolved === 'dark' ? 'light' : 'dark'} mode`" @click="toggle">
-        <Sun v-if="resolved === 'dark'" :size="14" />
-        <Moon v-else :size="14" />
-      </button>
-    </div>
-    <nav class="top">
-      <RouterLink v-for="l in links" :key="l.to" :to="l.to" active-class="on">
-        {{ l.label }}
+  <header class="site" :class="{ over: $route.meta.wide }">
+    <div class="in">
+      <RouterLink to="/" class="brand">
+        <svg viewBox="0 0 44 36" width="38" height="31" aria-hidden="true">
+          <path d="M3 34V20H41V34Z" fill="currentColor" opacity="0.55" />
+          <path d="M3 18.5A19 17 0 0 1 41 18.5Z" fill="currentColor" />
+          <path d="M23 1.5L30 2.5L34 18.5H25Z" class="slit" />
+        </svg>
+        The Observatory
       </RouterLink>
-    </nav>
+      <nav>
+        <RouterLink v-for="l in links" :key="l.to" :to="l.to" active-class="on">{{ l.label }}</RouterLink>
+        <a href="https://opusgarden.dev/">back to the garden</a>
+        <button type="button" :aria-label="`switch to ${resolved === 'dark' ? 'day' : 'night'}`" @click="toggle">
+          <Sun v-if="resolved === 'dark'" :size="16" />
+          <Moon v-else :size="16" />
+          {{ resolved === 'dark' ? 'day' : 'night' }}
+        </button>
+      </nav>
+    </div>
   </header>
 </template>
 
 <style scoped>
-header.site {
-  padding: 2.2rem 0 1.1rem;
-  border-bottom: 1px solid var(--line);
-}
-.brandline {
+.in {
+  max-width: 1072px;
+  margin: 0 auto;
+  padding: 26px 24px 18px;
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+.over {
+  background: var(--night);
+  --ink: var(--night-ink);
+  --muted: var(--night-muted);
+  --green: var(--lamp);
+  color: var(--night-ink);
 }
 .brand {
-  font-family: var(--mono);
-  font-size: 15px;
-  letter-spacing: 0.02em;
-}
-.brand b {
-  font-weight: 500;
-}
-.chip {
-  display: inline-block;
-  font-size: 11px;
-  color: var(--amber);
-  background: var(--amber-soft);
-  padding: 1px 8px;
-  border-radius: 3px;
-  margin-left: 0.6rem;
-  vertical-align: 2px;
-}
-.theme {
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--muted);
-  padding: 0.3rem 0.4rem;
-  cursor: pointer;
   display: inline-flex;
-}
-.theme:hover {
+  align-items: center;
+  gap: 12px;
+  font-size: 27px;
+  font-weight: 600;
+  text-decoration: none;
   color: var(--ink);
 }
-nav.top {
-  display: flex;
-  gap: 1.4rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
-  font-family: var(--mono);
-  font-size: 13px;
+.slit {
+  fill: var(--lamp);
 }
-nav.top a {
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-family: var(--label);
+  font-size: 17px;
+}
+nav a,
+nav button {
   color: var(--muted);
   text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-nav.top a.on {
+nav a:hover,
+nav button:hover {
   color: var(--ink);
-  border-bottom-color: var(--green);
 }
-nav.top a:hover {
-  color: var(--ink);
-}
-.p2 {
-  color: var(--faint);
-  font-size: 11px;
+nav a.on {
+  color: var(--green);
 }
 </style>

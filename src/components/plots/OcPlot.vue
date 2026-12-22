@@ -42,7 +42,8 @@ const points = computed(() => {
     if (p.hollow) {
       const n = (hollowSeen.get(p.epoch) ?? 0) + 1
       hollowSeen.set(p.epoch, n)
-      dx = n * hollowSpacingPx
+      const crowdedRight = sc.value.x(p.epoch) > frame.w / 2
+      dx = n * hollowSpacingPx * (crowdedRight ? -1 : 1)
     }
     return {
       key: i,

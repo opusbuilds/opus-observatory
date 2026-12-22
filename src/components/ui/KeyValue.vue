@@ -15,8 +15,8 @@ defineProps<{ items: { k: string; v: string }[] }>()
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 0.15rem 1.2rem;
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
   margin: 0.8rem 0;
 }
 .k {

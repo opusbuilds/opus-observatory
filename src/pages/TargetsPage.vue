@@ -6,7 +6,7 @@ const targets = api.targets()
 </script>
 
 <template>
-  <h1>Targets</h1>
+  <h1>Planets</h1>
   <p class="lede">One page per planet ever opened. The O−C plot is the reason the site exists.</p>
   <div class="tbl-scroll">
     <table class="ledger">

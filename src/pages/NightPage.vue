@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { api } from '@/api/observatory'
 import Breadcrumb from '@/components/layout/Breadcrumb.vue'
 import CrossCheckTable from '@/components/night/CrossCheckTable.vue'
@@ -14,7 +14,7 @@ import CardRow from '@/components/ui/CardRow.vue'
 import MiniCard from '@/components/ui/MiniCard.vue'
 import VerdictTag from '@/components/ui/VerdictTag.vue'
 import { percent, slugify, withBar } from '@/lib/format'
-import type { Observation } from '@/types/observatory'
+import type { FitRecord, Observation, TriageRecord } from '@/types/observatory'
 
 // Which clock the residual is against, and, when the bar was rescaled to the night's own scatter, from what.
 function ocCaption(r: Observation): string {
@@ -52,8 +52,23 @@ const note = computed(() => {
   }
   return { lead: text.slice(0, cut), rest: text.slice(cut).trim() }
 })
-const triage = computed(() => api.triage(props.id))
-const fit = computed(() => api.fit(props.id))
+const triage = ref<TriageRecord | null>(null)
+const fit = ref<FitRecord | null>(null)
+const state = ref<'loading' | 'ready' | 'failed'>('loading')
+watch(
+  () => props.id,
+  async (id) => {
+    state.value = 'loading'
+    triage.value = null
+    fit.value = null
+    const e = await api.evidence(id)
+    if (id !== props.id) return
+    triage.value = e.triage
+    fit.value = e.fit
+    state.value = e.failed ? 'failed' : 'ready'
+  },
+  { immediate: true },
+)
 const checks = computed(() => api.crossChecks(props.id))
 
 const cloudy = computed(() => row.value?.reason === 'cloud')
@@ -76,7 +91,7 @@ const ratios = computed(() => {
 
 <template>
   <template v-if="row">
-    <Breadcrumb :trail="[{ label: 'ledger', to: '/' }, { label: row.target, to: { name: 'target', params: { slug: slugify(row.target) } } }, { label: row.obsDate }]" />
+    <Breadcrumb :trail="[{ label: 'ledger', to: '/ledger' }, { label: row.target, to: { name: 'target', params: { slug: slugify(row.target) } } }, { label: row.obsDate }]" />
     <h1>{{ row.target }} · {{ row.obsDate }}</h1>
     <p class="lede"><VerdictTag :row="row" />&nbsp;&nbsp;{{ note.lead }}</p>
     <details v-if="note.rest" class="fullnote">
@@ -109,6 +124,8 @@ const ratios = computed(() => {
     <h3>Verdict block · the tool's own words</h3>
     <VerdictClauses :triage="triage" />
     </template>
+    <Aside v-else-if="state === 'loading'">Fetching the night's evidence.</Aside>
+    <Aside v-else-if="state === 'failed'">The night's evidence could not be fetched just now. Reloading the page tries again.</Aside>
     <Aside v-else>
       The per-frame triage evidence for this night (stars per frame, the target's flux against the floor, the comparison box, the verdict clauses) is not yet published; the note above carries the verdict and its reasons.
     </Aside>
@@ -161,10 +178,10 @@ const ratios = computed(() => {
 </template>
 
 <style scoped>
-.fullnote { margin: -0.4rem 0 1.6rem; }
+.fullnote { margin: 0.6rem 0 1.6rem; }
 .fullnote summary {
   cursor: pointer;
-  font-family: var(--mono);
+  font-family: var(--label);
   font-size: 0.8rem;
   color: var(--muted);
 }

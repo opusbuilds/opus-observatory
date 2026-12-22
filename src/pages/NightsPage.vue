@@ -14,7 +14,7 @@ const listing = api.listing()
     <div class="head">{{ n.date }}<template v-if="n.growing"> · scanned while the night was still running</template></div>
     <div v-for="e in n.entries" :key="e.target" class="row">
       <span class="tgt">{{ e.target }}</span>
-      <span class="g">{{ e.geometry }}<template v-if="e.notOpened"> · not opened, {{ e.notOpened }}</template></span>
+      <span class="g">{{ e.geometry }}<template v-if="e.notOpened && e.notOpened !== 'not opened'"> · {{ e.notOpened }}</template></span>
       <GoLink v-if="e.observationId && known.has(e.observationId)" :to="{ name: 'night', params: { id: e.observationId } }">night page</GoLink>
       <span v-else class="dim">not opened</span>
     </div>
@@ -30,8 +30,8 @@ const listing = api.listing()
   overflow: hidden;
 }
 .head {
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
   padding: 0.6rem 1rem;
   background: var(--card);
   border-bottom: 1px solid var(--line);
@@ -44,8 +44,8 @@ const listing = api.listing()
   align-items: baseline;
   padding: 0.55rem 1rem;
   border-bottom: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
 }
 .row:last-child {
   border-bottom: none;

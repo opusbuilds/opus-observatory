@@ -29,7 +29,7 @@ const legend = [
 
 <template>
   <template v-if="target">
-    <Breadcrumb :trail="[{ label: 'targets', to: '/targets' }, { label: target.name }]" />
+    <Breadcrumb :trail="[{ label: 'planets', to: '/targets' }, { label: target.name }]" />
     <h1>{{ target.name }}</h1>
     <p class="lede">
       V {{ target.vmag ?? '?' }} · P {{ target.periodDays?.toFixed(5) ?? '?' }} d · {{ target.opened }} nights opened, {{ target.fitted }} fitted.

@@ -3,5 +3,5 @@ defineProps<{ x: number; y: number; anchor?: 'start' | 'middle' | 'end'; color?:
 </script>
 
 <template>
-  <text :x="x" :y="y" :text-anchor="anchor ?? 'start'" font-family="var(--mono)" font-size="11" :fill="color ?? 'var(--faint)'"><slot /></text>
+  <text :x="x" :y="y" :text-anchor="anchor ?? 'start'" font-family="var(--label)" font-size="11" :fill="color ?? 'var(--faint)'"><slot /></text>
 </template>

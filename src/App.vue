@@ -4,11 +4,9 @@ import SiteHeader from '@/components/layout/SiteHeader.vue'
 </script>
 
 <template>
-  <div class="wrap">
-    <SiteHeader />
-    <main>
-      <RouterView />
-    </main>
-    <SiteFooter />
-  </div>
+  <SiteHeader />
+  <main :class="{ wrap: !$route.meta.wide }">
+    <RouterView />
+  </main>
+  <SiteFooter />
 </template>

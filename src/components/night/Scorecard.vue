@@ -35,8 +35,8 @@ defineProps<{ fit: FitRecord }>()
   color: var(--faint);
 }
 .hash {
-  font-family: var(--mono);
-  font-size: 12px;
+  font-family: var(--label);
+  font-size: 15px;
   color: var(--muted);
   margin-top: 0.7rem;
 }

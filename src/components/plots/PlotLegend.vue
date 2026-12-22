@@ -15,8 +15,8 @@ defineProps<{ items: { label: string; kind: 'dot' | 'hollow' | 'line'; color: st
   display: flex;
   gap: 1.2rem;
   flex-wrap: wrap;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-family: var(--label);
+  font-size: 14.5px;
   color: var(--muted);
   margin: 0.4rem 0 0;
 }

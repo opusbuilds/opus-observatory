@@ -39,8 +39,8 @@ const selected = computed({
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line2);
@@ -55,8 +55,8 @@ const selected = computed({
   background: var(--card);
   border: 1px solid var(--line2);
   border-radius: 4px;
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
   z-index: 10;
 }
 :global(.select-item) {

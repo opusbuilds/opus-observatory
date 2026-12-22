@@ -60,7 +60,7 @@ const detailId = `ledger-detail-${props.row.id}`
   padding: 1rem 1.2rem;
 }
 .note {
-  font-family: var(--serif);
+  font-family: var(--text);
   font-size: 14.5px;
   max-width: 64ch;
   color: var(--muted);

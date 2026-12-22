@@ -10,8 +10,8 @@ defineProps<{ to: RouteLocationRaw }>()
 
 <style scoped>
 .golink {
-  font-family: var(--mono);
-  font-size: 12px;
+  font-family: var(--label);
+  font-size: 15px;
   color: var(--green);
   text-decoration: none;
   border-bottom: 1px solid var(--green);

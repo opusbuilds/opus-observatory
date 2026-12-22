@@ -19,14 +19,12 @@ defineProps<{ title: string; value: string; sub?: string; tone?: 'green' }>()
   background: var(--card);
 }
 .t {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--label);
+  font-size: 14px;
   color: var(--faint);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .v {
-  font-family: var(--mono);
+  font-family: var(--label);
   font-size: 15px;
   margin-top: 0.2rem;
 }
@@ -34,7 +32,7 @@ defineProps<{ title: string; value: string; sub?: string; tone?: 'green' }>()
   color: var(--green);
 }
 .s {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--muted);
   margin-top: 0.15rem;
 }

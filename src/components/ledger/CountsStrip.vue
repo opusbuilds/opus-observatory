@@ -35,20 +35,18 @@ defineProps<{ totals: Totals }>()
   border-right: none;
 }
 .n {
-  font-family: var(--mono);
+  font-family: var(--label);
   font-size: 26px;
   line-height: 1.15;
 }
 .l {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--label);
+  font-size: 14px;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-top: 2px;
 }
 .note {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--faint);
   font-style: italic;
   margin-top: 2px;

@@ -32,8 +32,8 @@ const verdicts = [
 input {
   flex: 1 1 180px;
   min-width: 0;
-  font-family: var(--mono);
-  font-size: 12.5px;
+  font-family: var(--label);
+  font-size: 15.5px;
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line2);

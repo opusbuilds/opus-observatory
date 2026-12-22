@@ -18,8 +18,8 @@ figure.plot :deep(svg) {
   min-width: 520px;
 }
 figcaption {
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-family: var(--label);
+  font-size: 14.5px;
   color: var(--muted);
   margin-top: 0.5rem;
   line-height: 1.5;

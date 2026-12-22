@@ -1,21 +1,27 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#faf9f5, #161613);
-  --ink: light-dark(#22231f, #e4e2d8);
-  --muted: light-dark(#6e7067, #95978c);
-  --faint: light-dark(#9a9c92, #6f7168);
-  --line: light-dark(#e4e3da, #2b2b26);
-  --line2: light-dark(#d2d1c6, #3a3a33);
-  --card: light-dark(#ffffff, #1d1d19);
-  --green: light-dark(#2f7a4d, #5cae7f);
-  --green-soft: light-dark(#e7f0e9, #1f2b23);
-  --red: light-dark(#b6452f, #d2705a);
-  --amber: light-dark(#8a6d1f, #c2a04e);
-  --amber-soft: light-dark(#f3edda, #2b2618);
-  --rej: light-dark(#f0efe8, #20201c);
-  --rej-ink: light-dark(#797b71, #83857a);
-  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --serif: 'Source Serif 4', Georgia, serif;
+  --bg: light-dark(#f3f7f1, #0c1420);
+  --ink: light-dark(#17251c, #eaf0e6);
+  --muted: light-dark(#4c5e53, #a6b5b1);
+  --faint: light-dark(#5f7066, #8c9c9c);
+  --line: light-dark(#d3ddd2, #243244);
+  --line2: light-dark(#b9c7b9, #35465c);
+  --card: light-dark(#fbfdfa, #111b2a);
+  --green: light-dark(#1f6b3a, #8fd08a);
+  --green-soft: light-dark(#dcebdc, #1b3329);
+  --red: light-dark(#a8234f, #f39ab5);
+  --amber: light-dark(#8a5a0c, #f0bd62);
+  --amber-soft: light-dark(#f4e8cc, #33291a);
+  --rej: light-dark(#e7efe5, #182434);
+  --rej-ink: light-dark(#5f7066, #8c9c9c);
+  --night: #060b18;
+  --night-low: #14243a;
+  --night-ink: #eaf0e6;
+  --night-muted: #a6b5b1;
+  --night-line: #2a3a50;
+  --lamp: #ffd98a;
+  --label: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
+  --text: 'Alegreya Variable', Georgia, serif;
 }
 
 :root[data-theme='light'] {

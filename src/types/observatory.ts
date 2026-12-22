@@ -172,3 +172,42 @@ export interface Totals {
   passing: number
   submitted: number
 }
+
+export interface Host {
+  ra: number
+  dec: number
+  distLy: number | null
+  teff: number | null
+  starRadius: number | null
+  planetEarths: number | null
+}
+
+export interface ShowcasePoint {
+  min: number
+  ut: number
+  flux: number
+  err: number
+  model: number
+}
+
+export interface Showcase {
+  observationId: string
+  target: string
+  obsDate: string
+  rprs: number
+  aOverRs: number
+  impact: number
+  periodDays: number
+  midUt: number
+  predictedUt: number
+  ocMin: number
+  ocErr: number
+  framesTotal: number
+  sprite: { file: string; size: number; cols: number }
+  points: ShowcasePoint[]
+}
+
+export interface StarChart {
+  stars: [ra: number, dec: number, mag: number, colour: number][]
+  figures: { name: string; lines: [[number, number], [number, number]][] }[]
+}
