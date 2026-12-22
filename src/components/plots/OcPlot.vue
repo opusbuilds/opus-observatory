@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PlotAxisLabel from './PlotAxisLabel.vue'
+import { usePlotWidth } from '@/composables/usePlotWidth'
 import { axes, niceDomain, polyline, type Frame } from '@/lib/scale'
 import type { OcSeries } from '@/types/observatory'
 
 const props = defineProps<{ series: OcSeries }>()
 
-const frame: Frame = { w: 760, h: 300, left: 70, right: 30, top: 24, bottom: 44 }
+const width = usePlotWidth('plot')
+const frame = computed<Frame>(() => ({ w: width.value, h: 300, left: 70, right: 30, top: 24, bottom: 44 }))
 const hollowSpacingPx = 14
 
 const yAxis = computed(() => {
@@ -19,7 +21,7 @@ const yAxis = computed(() => {
   return niceDomain(Math.min(...values), Math.max(...values), 4)
 })
 
-const sc = computed(() => axes(frame, props.series.epochRange, yAxis.value.domain))
+const sc = computed(() => axes(frame.value, props.series.epochRange, yAxis.value.domain))
 
 const archiveBand = computed(() => {
   const { x, y } = sc.value
@@ -42,7 +44,7 @@ const points = computed(() => {
     if (p.hollow) {
       const n = (hollowSeen.get(p.epoch) ?? 0) + 1
       hollowSeen.set(p.epoch, n)
-      const crowdedRight = sc.value.x(p.epoch) > frame.w / 2
+      const crowdedRight = sc.value.x(p.epoch) > frame.value.w / 2
       dx = n * hollowSpacingPx * (crowdedRight ? -1 : 1)
     }
     return {
@@ -58,7 +60,7 @@ const points = computed(() => {
 </script>
 
 <template>
-  <svg :viewBox="`0 0 ${frame.w} ${frame.h}`" width="100%" role="img" aria-label="Observed minus calculated mid-time against epoch">
+  <svg ref="plot" :viewBox="`0 0 ${frame.w} ${frame.h}`" width="100%" role="img" aria-label="Observed minus calculated mid-time against epoch">
     <template v-for="g in yAxis.ticks" :key="g">
       <line :x1="frame.left" :y1="sc.y(g)" :x2="frame.w - frame.right" :y2="sc.y(g)" :stroke="g === 0 ? 'var(--line2)' : 'var(--line)'" />
       <PlotAxisLabel :x="frame.left - 10" :y="sc.y(g) + 4" anchor="end">{{ g > 0 ? '+' : '' }}{{ g }}</PlotAxisLabel>

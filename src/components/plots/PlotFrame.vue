@@ -12,10 +12,14 @@ figure.plot {
   border-radius: 6px;
   padding: 1rem 1rem 0.6rem;
   background: var(--card);
-  overflow-x: auto;
 }
 figure.plot :deep(svg) {
-  min-width: 520px;
+  display: block;
+}
+@media (max-width: 520px) {
+  figure.plot {
+    padding: 0.8rem 0.6rem 0.5rem;
+  }
 }
 figcaption {
   font-family: var(--label);
