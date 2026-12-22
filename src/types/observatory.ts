@@ -1,7 +1,7 @@
 export type Verdict = 'pass' | 'marginal' | 'rejected'
 export type RejectionReason = 'cloud' | 'floor' | 'no comparison' | 'partial' | 'no transit' | 'saturated' | 'qc fail'
 export type FrameGrade = 'clear' | 'thin' | 'opaque'
-export type BarProvenance = 'posterior' | 'replaced' | 'unchecked'
+export type BarProvenance = 'posterior' | 'replaced' | 'unchecked' | 'refit'
 
 export interface Measurement {
   value: number
@@ -118,7 +118,7 @@ export interface FitRecord {
   qc: 'pass' | 'marginal'
   ktmf: number
   barProvenance: BarProvenance
-  preRegistration: { commit: string; committedAt: string; fitStartedAt: string; text?: string }
+  preRegistration: { commit: string; committedAt: string; fitStartedAt: string; text?: string } | null
   scorecard: ScoreLine[]
 }
 

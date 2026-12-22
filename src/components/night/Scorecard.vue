@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { FitRecord } from '@/types/observatory'
 
-defineProps<{ fit: FitRecord }>()
+defineProps<{ fit: FitRecord; registered: NonNullable<FitRecord['preRegistration']> }>()
 </script>
 
 <template>
-  <div class="tbl-scroll">
+  <div v-if="fit.scorecard.length" class="tbl-scroll">
     <table class="ledger">
       <thead>
         <tr><th>line</th><th>predicted</th><th>delivered</th><th></th></tr>
@@ -21,10 +21,10 @@ defineProps<{ fit: FitRecord }>()
     </table>
   </div>
   <p class="hash">
-    pre-registration commit <code>{{ fit.preRegistration.commit }}</code>
-    · committed {{ fit.preRegistration.committedAt }} · fit started {{ fit.preRegistration.fitStartedAt }} · the order is checkable: the commit predates the fit.
+    pre-registration commit <code>{{ registered.commit }}</code>
+    · committed {{ registered.committedAt }} · fit started {{ registered.fitStartedAt }} · the order is checkable: the commit predates the fit.
   </p>
-  <details v-if="fit.preRegistration.text" class="prereg"><summary>the pre-registration as committed</summary><pre>{{ fit.preRegistration.text }}</pre></details>
+  <details v-if="registered.text" class="prereg"><summary>the pre-registration as committed</summary><pre>{{ registered.text }}</pre></details>
 </template>
 
 <style scoped>

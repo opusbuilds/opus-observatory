@@ -50,8 +50,8 @@ function ocSeries(name: string): OcSeries | null {
   const nearest = (e: Usable, when: number) => predict(e, Math.round((when - e.t0) / e.period))
   const shift = (epoch: number) => {
     if (!exo) return 0
-    const when = predict(archive, epoch)
-    return (when - nearest(exo, when)) * MIN_PER_DAY
+    const when = predict(exo, epoch)
+    return (nearest(archive, when) - when) * MIN_PER_DAY
   }
   const epochs = rows.map((r) => r.epoch as number)
   const lo = Math.min(...epochs) - 20
@@ -72,9 +72,9 @@ function ocSeries(name: string): OcSeries | null {
       }),
   )
   const archiveDrift = exo
-    ? Array.from({ length: 41 }, (_, i) => {
-        const epoch = lo + ((hi - lo) * i) / 40
-        return { epoch, ocMin: +shift(epoch).toFixed(2), bandMin: +bandMin(archive, epoch).toFixed(2) }
+    ? [...new Set(Array.from({ length: 41 }, (_, i) => Math.round(lo + ((hi - lo) * i) / 40)))].map((epoch) => {
+        const archiveEpoch = Math.round((predict(exo, epoch) - archive.t0) / archive.period)
+        return { epoch, ocMin: +shift(epoch).toFixed(2), bandMin: +bandMin(archive, archiveEpoch).toFixed(2) }
       })
     : []
   return { epochRange: [lo, hi], exoclockBandMin: +bandMin(exo ?? archive, (lo + hi) / 2).toFixed(2), archiveDrift, points: [...points, ...hollow] }

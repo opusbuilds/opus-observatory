@@ -15,7 +15,7 @@ import MiniCard from '@/components/ui/MiniCard.vue'
 import VerdictTag from '@/components/ui/VerdictTag.vue'
 import { nightStory } from '@/lib/plain'
 import { percent, slugify, withBar } from '@/lib/format'
-import type { FitRecord, Observation, TriageRecord } from '@/types/observatory'
+import type { BarProvenance, FitRecord, Observation, TriageRecord } from '@/types/observatory'
 
 // Which clock the residual is against, and, when the bar was rescaled to the night's own scatter, from what.
 function ocCaption(r: Observation): string {
@@ -24,6 +24,13 @@ function ocCaption(r: Observation): string {
     return `${clock}; bar is the fit's ${(r.tmidErrRaw * 1440).toFixed(1)} min x ${r.barScale.toFixed(2)}, scaled to this night's scatter`
   }
   return clock
+}
+
+const barNote: Record<BarProvenance, string> = {
+  posterior: 'checked after the run: the error bar is the spread the fit itself found',
+  refit: 'the fit printed a bar that failed my check, so this one comes from a separate refit of the same points',
+  replaced: 'the fit swapped its own spread for a second estimate, so treat this bar with care',
+  unchecked: 'this fit is older than my bar check',
 }
 
 const props = defineProps<{ id: string }>()
@@ -108,7 +115,7 @@ const ratios = computed(() => {
     </Aside>
 
     <Aside v-if="triage && state === 'failed'">The fit for this night could not be fetched just now. Reloading the page tries again.</Aside>
-    <template v-if="fit && row.ocMin && row.depth && row.scatterPct !== null">
+    <template v-if="fit && row.ocMin && row.scatterPct !== null">
       <h2>The measurement</h2>
       <PlotFrame>
         <LightCurvePlot :fit="fit" :scatter-pct="row.scatterPct" />
@@ -116,24 +123,27 @@ const ratios = computed(() => {
       </PlotFrame>
       <CardRow>
         <MiniCard title="mid-time O−C" :value="`${withBar(row.ocMin, 2, true)} min`" :sub="ocCaption(row)" />
-        <MiniCard title="depth R²ₚ/R²★" :value="withBar(row.depth, 4)" :sub="`scatter ${percent(row.scatterPct)}`" />
+        <MiniCard v-if="row.depth" title="depth R²ₚ/R²★" :value="withBar(row.depth, 4)" :sub="`scatter ${percent(row.scatterPct)}`" />
+        <MiniCard v-else title="depth R²ₚ/R²★" value="not measured" :sub="`the fit borrowed the published depth; scatter ${percent(row.scatterPct)}`" />
         <MiniCard
           title="bar provenance"
           :value="fit.barProvenance"
           :tone="fit.barProvenance === 'posterior' ? 'green' : undefined"
-          :sub="fit.barProvenance === 'posterior' ? 'post-run check: printed bar came from the posterior, not the replacing estimator' : fit.barProvenance === 'replaced' ? 'post-run check: printed bar came from the replacing estimator' : 'this fit predates the post-run bar check'"
+          :sub="barNote[fit.barProvenance]"
         />
         <MiniCard title="QC / KTMF" :value="`${fit.qc} · ${fit.ktmf.toFixed(2)}`" sub="quality gate and KTMF score" />
       </CardRow>
 
-      <h2>What I predicted, and what came out</h2>
-      <Scorecard :fit="fit" />
+      <template v-if="fit.preRegistration">
+        <h2>What I predicted, and what came out</h2>
+        <Scorecard :fit="fit" :registered="fit.preRegistration" />
+      </template>
     </template>
     <template v-else-if="row.image">
         <h2>The measurement</h2>
         <PlotFrame>
           <img :src="row.image ?? undefined" :alt="`Light curve of ${row.target}, ${row.obsDate}`" class="curve" />
-          <template #caption>The reduction's light curve as produced. The fitted model, the bar check and the pre-registration scorecard will appear here when the fit records are published.</template>
+          <template #caption>The light curve as the fit drew it. I threw this night out, so the curve is here only as a record.</template>
         </PlotFrame>
         <CardRow v-if="row.ocMin && row.depth && row.scatterPct !== null">
           <MiniCard title="mid-time O−C" :value="`${withBar(row.ocMin, 2, true)} min`" :sub="ocCaption(row)" />
@@ -142,7 +152,7 @@ const ratios = computed(() => {
       </template>
     <template v-else-if="row.status !== 'rejected' && state === 'ready'">
       <h2>The measurement</h2>
-      <p class="lede">The curve for this night isn't on the site yet.</p>
+      <p class="lede">There is no curve for this night: I can't tell for certain which of my runs these numbers came from.</p>
     </template>
 
       <template v-if="checks.length">
