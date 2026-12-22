@@ -173,14 +173,14 @@ text {
 }
 h3 {
   font-size: 32px;
-  color: var(--night-ink);
+  color: var(--ink);
   margin: 0 0 8px;
 }
 p {
   margin: 0 0 12px;
 }
 a {
-  color: var(--lamp);
+  color: var(--lamp-ink);
 }
 .tries {
   display: flex;
@@ -192,14 +192,14 @@ a {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  border: 2px solid #5c6d86;
+  border: 2px solid light-dark(#80917f, #62748c);
 }
 .tries .pass {
-  background: var(--lamp);
-  border-color: var(--lamp);
+  background: var(--lamp-ink);
+  border-color: var(--lamp-ink);
 }
 .tries .marginal {
-  border-color: var(--lamp);
+  border-color: var(--lamp-ink);
 }
 @media (max-width: 820px) {
   text {

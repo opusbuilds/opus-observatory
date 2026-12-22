@@ -48,11 +48,7 @@ const links = [
   gap: 8px 32px;
 }
 .over {
-  background: var(--night);
-  --ink: var(--night-ink);
-  --muted: var(--night-muted);
-  --green: var(--lamp);
-  color: var(--night-ink);
+  background: var(--front-top);
 }
 .brand {
   display: inline-flex;

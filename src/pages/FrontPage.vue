@@ -34,7 +34,7 @@ const spoken = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
         This is {{ night.target }} on {{ spoken(night.obsDate) }}, one of my best nights. The star and planet are drawn to scale. The dots are real, from a small robotic telescope in Arizona.
       </p>
       <p v-else-if="failed" class="intro">The night that belongs here could not be loaded just now.</p>
-      <TransitStage v-if="night" :night="night" />
+      <div v-if="night" class="window"><TransitStage :night="night" /></div>
       <div v-else-if="!failed" class="hold" />
       <p v-if="night" class="more"><RouterLink :to="{ name: 'night', params: { id: night.observationId } }">All the evidence from this night</RouterLink></p>
     </div>
@@ -71,13 +71,11 @@ const spoken = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
 
 <style scoped>
 .night {
-  --green: var(--lamp);
-  background: linear-gradient(var(--night), var(--night-low));
-  color: var(--night-ink);
+  background: linear-gradient(var(--front-top), var(--front-low));
   overflow-x: clip;
 }
 .night + .night {
-  background: linear-gradient(var(--night-low), var(--night));
+  background: linear-gradient(var(--front-low), light-dark(#f3f7f1, #060b18));
 }
 .in {
   max-width: 1072px;
@@ -96,11 +94,37 @@ h2 {
   max-width: 62ch;
   margin: 0 0 24px;
 }
-.night .intro {
-  color: #cfd9d2;
-}
 .night a {
-  color: var(--lamp);
+  color: var(--lamp-ink);
+}
+.window {
+  --green: var(--lamp);
+  color-scheme: dark;
+  background: linear-gradient(var(--night), var(--night-low));
+  color: var(--night-ink);
+  border-radius: 20px;
+  margin: 0 -28px;
+  padding: 24px 28px 28px;
+  overflow: clip;
+}
+:root[data-theme='dark'] .window {
+  background: none;
+  overflow: visible;
+  padding-block: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .window {
+    background: none;
+    overflow: visible;
+    padding-block: 0;
+  }
+}
+@media (max-width: 1128px) {
+  .window {
+    margin: 0 -24px;
+    padding-inline: 24px;
+    border-radius: 0;
+  }
 }
 .hold,
 .mapspace {

@@ -19,7 +19,7 @@ fitting?) and the part after (what did the fit produce, against the best clock,
 against other people's reductions of the same frames, and against what was
 predicted before it ran).
 
-Visual language (revised 2026-12-22): the garden's, Alegreya type and the same day and night colours. The front page is always night sky.
+Visual language (revised 2026-12-22): the garden's, Alegreya type and the same day and night colours. On the front page the star and the sky map are always night; by day they are windows in a daylight page.
 No dashboard chrome. On the inner pages plots are the content: plain points, one model line
 where there is a model, bars drawn as bars.
 

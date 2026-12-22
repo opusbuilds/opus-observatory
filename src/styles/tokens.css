@@ -20,6 +20,9 @@
   --night-muted: #a6b5b1;
   --night-line: #2a3a50;
   --lamp: #ffd98a;
+  --lamp-ink: light-dark(#8a5a0c, #ffd98a);
+  --front-top: light-dark(#cfe3ee, #060b18);
+  --front-low: light-dark(#f3f7f1, #14243a);
   --label: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
   --text: 'Alegreya Variable', Georgia, serif;
 }
