@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { api } from '@/api/observatory'
 import { slugify } from '@/lib/format'
-import type { StarChart } from '@/types/observatory'
+import type { Host, StarChart } from '@/types/observatory'
 
-defineProps<{ chart: StarChart | null }>()
+const props = defineProps<{ chart: StarChart | null; hosts: Record<string, Host> }>()
 
 const EDGE = -38
 const at = (ra: number, dec: number) => {
@@ -21,12 +21,12 @@ const labelAt = (f: StarChart['figures'][number]) => {
 const planets = api
   .targets()
   .flatMap((t) => {
-    const host = api.host(t.name)
+    const host = props.hosts[t.name]
     if (!host) return []
     const rows = api.observationsFor(t.name)
     const good = rows.filter((o) => o.status === 'pass').length
     const { x, y } = at(host.ra, host.dec)
-    return [{ name: t.name, periodDays: t.periodDays, opened: t.opened, floorNights: t.floorNights, rows, good, host, x, y }]
+    return [{ name: t.name, periodDays: t.periodDays, opened: t.opened, faint: t.faint, rows, good, host, x, y }]
   })
   .toSorted((a, b) => a.good - b.good || a.name.localeCompare(b.name))
 
@@ -34,7 +34,7 @@ const chosen = ref(planets[planets.length - 1]?.name ?? '')
 const hovered = ref<string | null>(null)
 const shown = computed(() => planets.find((p) => p.name === (hovered.value ?? chosen.value)) ?? null)
 
-function pickNearest(e: MouseEvent) {
+function nearest(e: MouseEvent) {
   const box = (e.currentTarget as SVGSVGElement).getBoundingClientRect()
   const unit = 1000 / box.width
   const px = (e.clientX - box.left) * unit - 500
@@ -44,7 +44,19 @@ function pickNearest(e: MouseEvent) {
     const far = Math.hypot(p.x - px, p.y - py)
     if (far < best.far) best = { name: p.name, far }
   }
-  if (best.name) chosen.value = best.name
+  return best.name || null
+}
+const pick = (e: MouseEvent) => (chosen.value = nearest(e) ?? chosen.value)
+const hover = (e: PointerEvent) => (hovered.value = e.pointerType === 'mouse' ? nearest(e) : null)
+
+const around = planets.toSorted((a, b) => a.host.ra - b.host.ra).map((p) => p.name)
+const map = ref<SVGSVGElement>()
+async function step(by: number) {
+  const n = around.length
+  chosen.value = around[(around.indexOf(chosen.value) + by + n) % n] ?? chosen.value
+  hovered.value = null
+  await nextTick()
+  map.value?.querySelector<SVGGElement>('.planet[tabindex="0"]')?.focus()
 }
 
 const nights = (n: number) => `${n} ${n === 1 ? 'night' : 'nights'}`
@@ -52,8 +64,8 @@ const year = (days: number) => (days < 2 ? `${Math.round(days * 24)} hours` : `$
 const outcome = computed(() => {
   const p = shown.value
   if (!p) return ''
-  if (p.good) return `I have tried it on ${nights(p.opened)}, and ${p.good === p.opened ? 'every one' : p.good} gave a time I trust.`
-  if (p.floorNights === p.opened) return `I have tried it on ${nights(p.opened)}. The star is too faint for this telescope.`
+  if (p.good) return `I have tried it on ${nights(p.opened)}, and ${p.good < p.opened ? p.good : p.opened === 1 ? 'it' : 'every one'} gave a time I trust.`
+  if (p.faint) return `I have tried it on ${nights(p.opened)}. The star is too faint for this telescope.`
   return `I have tried it on ${nights(p.opened)} and have no time I trust yet.`
 })
 const starColour = (ci: number) => (ci < 0.1 ? '#b9ccff' : ci < 0.6 ? '#f1f4ff' : ci < 1.1 ? '#ffe9c4' : '#ffc98f')
@@ -61,7 +73,19 @@ const starColour = (ci: number) => (ci < 0.1 ? '#b9ccff' : ci < 0.6 ? '#f1f4ff' 
 
 <template>
   <div class="dome">
-    <svg viewBox="-500 -500 1000 1000" role="group" @click="pickNearest" aria-label="Map of the northern sky with every planet I have tried to time">
+    <svg
+      ref="map"
+      viewBox="-500 -500 1000 1000"
+      role="group"
+      aria-label="Map of the sky with every planet I have tried to time. Arrow keys move between them."
+      @click="pick"
+      @pointermove="hover"
+      @pointerleave="hovered = null"
+      @keydown.right.prevent="step(1)"
+      @keydown.down.prevent="step(1)"
+      @keydown.left.prevent="step(-1)"
+      @keydown.up.prevent="step(-1)"
+    >
       <defs>
         <radialGradient id="dome-sky"><stop offset="0" stop-color="#182a45" /><stop offset="1" stop-color="#0a1322" /></radialGradient>
         <radialGradient id="dome-glow"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.75" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
@@ -81,21 +105,16 @@ const starColour = (ci: number) => (ci < 0.1 ? '#b9ccff' : ci < 0.6 ? '#f1f4ff' 
         :class="{ on: shown?.name === p.name, none: !p.good }"
         :transform="`translate(${p.x} ${p.y})`"
         role="button"
-        tabindex="0"
+        :tabindex="chosen === p.name ? 0 : -1"
         :aria-label="`${p.name}, ${nights(p.opened)} tried, ${p.good} good`"
         :aria-pressed="chosen === p.name"
-        @keydown.enter.prevent="chosen = p.name"
-        @keydown.space.prevent="chosen = p.name"
-        @pointerenter="(e) => e.pointerType === 'mouse' && (hovered = p.name)"
-        @pointerleave="hovered = null"
       >
-        <circle r="17" fill="transparent" />
         <circle v-if="p.good" :r="12 + 5 * Math.sqrt(p.good)" fill="url(#dome-glow)" pointer-events="none" />
         <circle class="dot" :r="p.good ? 4 + 1.5 * Math.sqrt(p.good) : 4.5" />
         <circle v-if="shown?.name === p.name" class="ring" :r="15 + 2 * Math.sqrt(p.good)" />
       </g>
     </svg>
-    <div v-if="shown" class="card">
+    <div v-if="shown" class="card" aria-live="polite">
       <h3>{{ shown.name }}</h3>
       <p>
         <template v-if="shown.host.distLy">Its light left {{ shown.host.distLy.toLocaleString('en') }} years ago. </template>
@@ -125,7 +144,7 @@ svg {
   stroke-width: 1.2;
 }
 text {
-  font: 500 17px var(--label);
+  font: 500 19px var(--label);
   fill: #8fa3c0;
 }
 .planet {
@@ -184,13 +203,18 @@ a {
 }
 @media (max-width: 820px) {
   text {
-    font-size: 27px;
+    font-size: 24px;
   }
   .dome {
     grid-template-columns: minmax(0, 1fr);
   }
   .card {
     min-height: 290px;
+  }
+}
+@media (max-width: 480px) {
+  text {
+    font-size: 34px;
   }
 }
 </style>

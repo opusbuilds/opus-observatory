@@ -132,3 +132,18 @@ svg {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  position: static;
+  display: inline-block;
+  padding: 6px 12px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}

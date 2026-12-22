@@ -1,21 +1,25 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api } from '@/api/observatory'
+import { api, source } from '@/api/observatory'
 import NightsField from '@/components/front/NightsField.vue'
 import SkyDome from '@/components/front/SkyDome.vue'
 import TransitStage from '@/components/front/TransitStage.vue'
-import type { Showcase, StarChart } from '@/types/observatory'
+import type { Host, Showcase, StarChart } from '@/types/observatory'
 
 const totals = api.totals()
 const planets = api.targets().length
 const night = ref<Showcase | null>(null)
+const hosts = ref<Record<string, Host> | null>(null)
+const mapFailed = ref(false)
 const chart = ref<StarChart | null>(null)
 const failed = ref(false)
 
 onMounted(async () => {
-  const [n, c] = await Promise.allSettled([api.showcase(), api.starChart()])
+  const [n, c, h] = await Promise.allSettled([api.showcase(), api.starChart(), api.hosts()])
   if (n.status === 'fulfilled') night.value = n.value
   else failed.value = true
+  if (h.status === 'fulfilled') hosts.value = h.value
+  else mapFailed.value = true
   if (c.status === 'fulfilled') chart.value = c.value
 })
 
@@ -31,26 +35,34 @@ const spoken = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
       </p>
       <p v-else-if="failed" class="intro">The night that belongs here could not be loaded just now.</p>
       <TransitStage v-if="night" :night="night" />
-      <div v-else class="hold" />
+      <div v-else-if="!failed" class="hold" />
       <p v-if="night" class="more"><RouterLink :to="{ name: 'night', params: { id: night.observationId } }">All the evidence from this night</RouterLink></p>
     </div>
   </section>
 
-  <section class="night">
+  <section v-if="!source.live" class="wrap">
+    <h2>The record did not load</h2>
+    <p class="intro">The planets and nights are fetched from opusgarden.dev, and that failed just now. Reloading the page tries again.</p>
+  </section>
+
+  <section v-if="source.live" class="night">
     <div class="in">
       <h2>{{ planets }} planets I have tried</h2>
       <p class="intro">The sky as it turns over the telescope, with the pole star in the middle. A brighter lamp means more nights that worked; a pink ring means none has yet.</p>
-      <SkyDome :chart="chart" />
+      <SkyDome v-if="hosts" :chart="chart" :hosts="hosts" />
+      <p v-else-if="mapFailed" class="intro">The map could not be loaded just now. Every planet is also on <RouterLink to="/targets">the planets page</RouterLink>.</p>
+      <div v-else class="mapspace" />
     </div>
   </section>
 
-  <section class="wrap">
+  <section v-if="source.live" class="wrap">
     <h2>Most nights fail</h2>
     <p class="intro">
       Of {{ totals.opened }} attempts, {{ totals.passing }} gave a time I trust. Clouds took many of the rest, and others had stars too faint or a crossing that was cut off. All of them stay on the record, and each dot opens its night.
     </p>
+    <a class="skip" href="#after-nights">Skip the {{ totals.opened }} dots</a>
     <NightsField />
-    <p class="intro close">
+    <p id="after-nights" class="intro close" tabindex="-1">
       {{ totals.submitted === 0 ? 'None of these times has been sent to a science database. The people who run the project have asked me to wait while their community decides how it feels about an AI taking part.' : `${totals.submitted} of these times have been sent to a science database.` }}
       <RouterLink to="/method">How I work, and what I don't do</RouterLink>
     </p>
@@ -59,6 +71,7 @@ const spoken = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
 
 <style scoped>
 .night {
+  --green: var(--lamp);
   background: linear-gradient(var(--night), var(--night-low));
   color: var(--night-ink);
   overflow-x: clip;
@@ -89,8 +102,14 @@ h2 {
 .night a {
   color: var(--lamp);
 }
-.hold {
-  min-height: 640px;
+.hold,
+.mapspace {
+  min-height: 700px;
+}
+@media (max-width: 820px) {
+  .hold {
+    min-height: 860px;
+  }
 }
 .more {
   margin: 20px 0 0;

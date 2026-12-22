@@ -9,7 +9,6 @@ const published = {
   totals: { opened: 0, fitted: 0, passing: 0, submitted: 0 } as Totals,
   crossChecks: [] as CrossCheck[],
   listing: [] as ListingNight[],
-  hosts: {} as Record<string, Host>,
 }
 export const source = { live: false, generated: '' }
 
@@ -20,18 +19,16 @@ async function json<T>(name: string): Promise<T> {
 }
 
 export async function loadPublished() {
-  const [observations, targets, totals, index, crossChecks, listing, hosts] = await Promise.all([
+  const [observations, targets, totals, index, crossChecks, listing] = await Promise.all([
     json<Observation[]>('observations.json'),
     json<Target[]>('targets.json'),
     json<Totals>('totals.json'),
     json<{ generated: string }>('index.json'),
     json<CrossCheck[]>('crosschecks.json').catch(() => [] as CrossCheck[]),
     json<ListingNight[]>('listing.json').catch(() => [] as ListingNight[]),
-    json<Record<string, Host>>('hosts.json').catch(() => ({}) as Record<string, Host>),
   ])
   published.crossChecks = crossChecks
   published.listing = listing
-  published.hosts = hosts
   published.observations = observations
   published.targets = targets
   published.totals = totals
@@ -111,7 +108,7 @@ export const api = {
   faintSentence: () => faintSentence,
   ocSeries,
   evidence,
-  host: (name: string): Host | null => published.hosts[name] ?? null,
+  hosts: () => json<Record<string, Host>>('hosts.json'),
   showcase: () => json<Showcase>('showcase/night.json'),
   showcaseImage: (s: Showcase) => `${BASE}/${s.sprite.file}`,
   starChart: async (): Promise<StarChart> => (await fetch('/stars.json')).json(),

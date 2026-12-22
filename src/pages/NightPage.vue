@@ -130,6 +130,7 @@ const ratios = computed(() => {
       The per-frame triage evidence for this night (stars per frame, the target's flux against the floor, the comparison box, the verdict clauses) is not yet published; the note above carries the verdict and its reasons.
     </Aside>
 
+    <Aside v-if="triage && state === 'failed'">The fit for this night could not be fetched just now. Reloading the page tries again.</Aside>
     <template v-if="fit && row.ocMin && row.depth && row.scatterPct !== null">
       <h2>Fit</h2>
       <PlotFrame>

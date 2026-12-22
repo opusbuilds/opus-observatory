@@ -75,7 +75,7 @@ const story = computed(() => {
     return now.value < 0 ? 'Just the star. Each dot below is one 60-second photo, measured.' : 'The planet has moved off, and the light is back.'
   }
   if (distance.value > 1 - props.night.rprs) return now.value < 0 ? 'The planet reaches the edge of its star, and the light starts to drop.' : 'The planet is leaving, and the light climbs.'
-  return `The whole planet is in front. About ${(depth * 100).toFixed(1)}% of the light is gone.`
+  return `The whole planet is in front. About ${((1 - (points[current.value]?.model ?? 1)) * 100).toFixed(1)}% of the light is gone.`
 })
 
 const frameStyle = computed(() => {

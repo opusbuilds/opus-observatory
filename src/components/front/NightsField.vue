@@ -50,7 +50,7 @@ const why = (o: Observation) => (o.status === 'rejected' ? `rejected${o.reason ?
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  border: 2px solid var(--line2);
+  border: 2px solid light-dark(#80917f, #62748c);
   display: inline-block;
 }
 .pass {
