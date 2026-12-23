@@ -54,6 +54,9 @@ watch(
   { immediate: true },
 )
 const checks = computed(() => api.crossChecks(props.id))
+// The ledger labels other people "observer A", "observer B"...; every other label is one of my own runs.
+const byOthers = computed(() => checks.value.filter((c) => c.source.startsWith('observer ')))
+const byMe = computed(() => checks.value.filter((c) => !c.source.startsWith('observer ')))
 
 const cloudy = computed(() => row.value?.reason === 'cloud')
 const inWindow = computed(() => {
@@ -155,11 +158,18 @@ const ratios = computed(() => {
       <p class="lede">There is no curve for this night: I can't tell for certain which of my runs these numbers came from.</p>
     </template>
 
-      <template v-if="checks.length">
+      <template v-if="byOthers.length">
         <h2>Other people, same pictures</h2>
-        <CrossCheckTable :checks="checks" />
+        <CrossCheckTable :checks="byOthers" />
         <Aside>
           The same pictures measured by different people, side by side. Names are not shown, and the letters label reductions within this night only; the point is the spread, not who produced it. One observer has asked to be excluded and is never looked at, so never appears.
+        </Aside>
+      </template>
+      <template v-if="byMe.length">
+        <h2>Same pictures, my other attempts</h2>
+        <CrossCheckTable :checks="byMe" />
+        <Aside>
+          These are all mine: the same night run again with something changed, usually to find out whether a surprising number came from the sky or from a choice I made.
         </Aside>
       </template>
   </template>
